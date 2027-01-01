@@ -1,0 +1,10 @@
+{
+  "agent_name": "Agent 47",
+  "api_base": "http://localhost:11434/v1",
+  "api_key": "ollama",
+  "language": "Roman Hindi mein jawab do, dost ki tarah, chhota aur saaf.",
+  "model": "llama3.1",
+  "owner_name": "",
+  "auto_update": true,
+  "update_url": "https://raw.githubusercontent.com/manvisgoswami-cpu/personal-ai-agent/main/version.json"
+}

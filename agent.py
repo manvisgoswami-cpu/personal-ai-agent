@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""
+Personal AI Agent — tumhare laptop ke liye, Muse jaisa personal agent.
+- Chat brain: Ollama (free, local) ya koi bhi OpenAI-compatible API
+- Memory: memory.json mein baatein yaad rakhta hai
+- Tools: file padhna/likhna, folder list, shell command (tumhari permission se)
+Chalao: python agent.py
+"""
+import json, os, subprocess, sys, urllib.request
+from datetime import datetime
+from pathlib import Path
+
+BASE = Path(__file__).parent
+MEMORY_FILE = BASE / "memory.json"
+CONFIG_FILE = BASE / "config.json"
+
+DEFAULT_CONFIG = {
+    "agent_name": "Agent 47",
+    "owner_name": "",
+    # Ollama local (free): pehle ollama.com se install karo, phir: ollama pull llama3.1
+    "api_base": "http://localhost:11434/v1",
+    "api_key": "ollama",
+    "model": "llama3.1",
+    "language": "Roman Hindi mein jawab do, dost ki tarah, chhota aur saaf.",
+}
+
+def load_json(path, default):
+    if path.exists():
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return default
+
+def save_json(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+config = {**DEFAULT_CONFIG, **load_json(CONFIG_FILE, {})}
+memory = load_json(MEMORY_FILE, {"facts": [], "history": []})
+
+TOOLS = """
+Tumhare paas ye tools hain. Tool use karna ho to SIRF ek line mein aise likho:
+TOOL: read_file | path
+TOOL: write_file | path | content
+TOOL: list_dir | path
+TOOL: run_command | command
+TOOL: remember | yaad rakhne wali baat
+TOOL: web_search | khojne wali baat
+TOOL: fetch_url | https://...
+TOOL: open_browser | https://...
+TOOL: browser_task | https://... | kya dekhna hai
+TOOL: schedule | HH:MM ya YYYY-MM-DD HH:MM | yaad dilana hai
+TOOL: speak | bolne wala text
+TOOL: send_email | email | subject | body
+TOOL: add_event | YYYY-MM-DD HH:MM | event ka naam
+TOOL: list_events
+TOOL: check_video_tools
+TOOL: voice_over | bolne wala text | file-naam.mp3
+TOOL: make_3d_scene | file-naam.mp4 | seconds
+TOOL: trim_video | video | start-second | end-second
+TOOL: merge_videos | video1,video2,video3
+TOOL: add_voice | video | audio
+TOOL: add_music | video | music-file
+TOOL: add_captions | video | captions.srt
+TOOL: make_vertical | video
+TOOL: make_thumbnail | video | bada text
+TOOL: make_long_video | kahani ka pura text | title | minutes
+TOOL: check_update
+TOOL: update_agent
+Tool ka result milne ke baad aage jawab do. Bina zaroorat tool mat chalao.
+Shell command owner ki permission ke bina nahi chalegi.
+"""
+
+def system_prompt():
+    facts = "\n".join(f"- {f}" for f in memory["facts"]) or "- (abhi kuch yaad nahi)"
+    return f"""Tum {config['agent_name']} ho, owner ke personal AI agent.
+Owner ka naam: {config['owner_name'] or 'pata nahi, poochh sakte ho'}
+{config['language']}
+Aaj ki tareekh: {datetime.now():%Y-%m-%d %H:%M}
+Owner ke baare mein yaad baatein:
+{facts}
+{TOOLS}
+Kaam khud karke do, sirf salah mat do. Jo nahi ho sakta, imaandaari se batao."""
+
+def chat(messages):
+    body = json.dumps({"model": config["model"], "messages": messages}).encode()
+    req = urllib.request.Request(
+        config["api_base"].rstrip("/") + "/chat/completions",
+        data=body,
+        headers={"Content-Type": "application/json",
+                 "Authorization": f"Bearer {config['api_key']}"},
+    )
+    with urllib.request.urlopen(req, timeout=300) as r:
+        data = json.loads(r.read())
+    return data["choices"][0]["message"]["content"].strip()
+
+def run_tool(line):
+    parts = [p.strip() for p in line[5:].split("|")]
+    name, args = parts[0], parts[1:]
+    try:
+        if name == "read_file":
+            return Path(args[0]).expanduser().read_text(encoding="utf-8")[:8000]
+        if name == "write_file":
+            p = Path(args[0]).expanduser(); p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("|".join(args[1:]), encoding="utf-8"); return f"Likha gaya: {p}"
+        if name == "list_dir":
+            p = Path(args[0] if args else ".").expanduser()
+            return "\n".join(sorted(x.name + ("/" if x.is_dir() else "") for x in p.iterdir()))
+        if name == "run_command":
+            print(f"\n[Permission] Command chalau? {args[0]}")
+            if input("Haan ke liye y dabao: ").strip().lower() != "y":
+                return "Owner ne permission nahi di."
+            out = subprocess.run(args[0], shell=True, capture_output=True, text=True, timeout=120)
+            return (out.stdout + out.stderr)[:8000] or "(koi output nahi)"
+        if name == "remember":
+            memory["facts"].append(args[0]); save_json(MEMORY_FILE, memory)
+            return "Yaad kar liya."
+        import features
+        if name == "web_search": return features.web_search(args[0])
+        if name == "fetch_url": return features.fetch_url(args[0])
+        if name == "open_browser": return features.open_browser(args[0])
+        if name == "browser_task":
+            return features.browser_task(args[0], args[1] if len(args) > 1 else "")
+        if name == "schedule": return features.schedule_task(args[0], args[1])
+        if name == "speak": return features.speak(args[0])
+        if name == "send_email":
+            print(f"\n[Permission] Email bheju {args[0]} ko?")
+            if input("Haan ke liye y dabao: ").strip().lower() != "y":
+                return "Owner ne permission nahi di."
+            return features.send_email(config, args[0], args[1], args[2])
+        if name == "add_event": return features.add_event(args[0], args[1])
+        if name == "list_events": return features.list_events()
+        import video_features as vf
+        if name == "check_video_tools": return vf.check_tools()
+        if name == "voice_over":
+            return vf.voice_over(args[0], args[1] if len(args) > 1 else "voice.mp3")
+        if name == "make_3d_scene":
+            return vf.make_3d_scene(args[0], float(args[1]) if len(args) > 1 else 10)
+        if name == "trim_video": return vf.trim_video(args[0], args[1], args[2])
+        if name == "merge_videos":
+            return vf.merge_videos([f.strip() for f in args[0].split(",")])
+        if name == "add_voice": return vf.add_voice(args[0], args[1])
+        if name == "add_music": return vf.add_music(args[0], args[1])
+        if name == "add_captions": return vf.add_captions(args[0], args[1])
+        if name == "make_vertical": return vf.make_vertical(args[0])
+        if name == "make_thumbnail": return vf.make_thumbnail(args[0], args[1])
+        if name == "check_update":
+            import updater; return updater.check_update(config)[1]
+        if name == "update_agent":
+            import updater; return updater.apply_update(config)
+        if name == "make_long_video":
+            return vf.make_long_video(args[0], args[1] if len(args) > 1 else "kahani",
+                                      float(args[2]) if len(args) > 2 else 10)
+        return f"Unknown tool: {name}"
+    except Exception as e:
+        return f"Tool error: {e}"
+
+def main():
+    print(f"=== {config['agent_name']} — Personal AI Agent ===")
+    print(f"Model: {config['model']} @ {config['api_base']}")
+    print("Band karne ke liye: exit | Voice se bolne ke liye: voice\n")
+    if config.get("auto_update"):
+        try:
+            import updater
+            info, msg = updater.check_update(config)
+            if info:
+                print(f"[Update] {msg}")
+                print(updater.apply_update(config))
+        except Exception:
+            pass
+    try:
+        import features
+        features.start_scheduler(lambda what: print(f"\n[Reminder] {what}\nTum: ", end="", flush=True))
+    except Exception:
+        pass
+    messages = [{"role": "system", "content": system_prompt()}]
+    while True:
+        try:
+            user = input("Tum: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            break
+        if not user:
+            continue
+        if user.lower() == "voice":
+            import features
+            user = features.listen()
+            if not user:
+                continue
+            print(f"Tum (voice): {user}")
+        if user.lower() in ("exit", "quit", "band karo"):
+            print("Theek hai, phir milenge!"); break
+        messages.append({"role": "user", "content": user})
+        for _ in range(6):  # tool loop
+            try:
+                reply = chat(messages)
+            except Exception as e:
+                print(f"\n[Error] Brain se connect nahi hua: {e}")
+                print("Ollama chal raha hai? config.json check karo.\n")
+                messages.pop(); break
+            tool_lines = [l for l in reply.splitlines() if l.strip().startswith("TOOL:")]
+            if not tool_lines:
+                print(f"\n{config['agent_name']}: {reply}\n")
+                messages.append({"role": "assistant", "content": reply})
+                memory["history"].append({"user": user, "agent": reply,
+                                           "time": datetime.now().isoformat()})
+                save_json(MEMORY_FILE, memory)
+                break
+            messages.append({"role": "assistant", "content": reply})
+            for line in tool_lines:
+                result = run_tool(line.strip())
+                print(f"[Tool] {line.strip()} -> {result[:200]}")
+                messages.append({"role": "user", "content": f"Tool result:\n{result}"})
+            messages[0] = {"role": "system", "content": system_prompt()}
+
+def check():
+    """Setup sahi hai ya nahi: python agent.py --check"""
+    print(f"=== {config['agent_name']} setup check ===")
+    print("[OK] Python chal raha hai")
+    try:
+        req = urllib.request.Request(config["api_base"].rstrip("/") + "/models",
+                                     headers={"Authorization": f"Bearer {config['api_key']}"})
+        models = [m["id"] for m in json.loads(urllib.request.urlopen(req, timeout=10).read()).get("data", [])]
+        print(f"[OK] Brain connect ho gaya. Models: {', '.join(models) or 'koi nahi'}")
+        if config["model"] not in models and not any(m.startswith(config["model"]) for m in models):
+            print(f"[!] Model '{config['model']}' nahi mila. Chalao: ollama pull {config['model']}")
+    except Exception as e:
+        print(f"[X] Brain connect nahi hua ({e}). Ollama chalu karo, phir: ollama pull {config['model']}")
+    import shutil
+    for tool in ("ffmpeg", "blender"):
+        print(f"[{'OK' if shutil.which(tool) else '-'}] {tool} {'hai' if shutil.which(tool) else 'nahi hai (video ke liye chahiye)'}")
+    try:
+        import edge_tts; print("[OK] edge-tts hai (voice-over)")
+    except ImportError:
+        print("[-] edge-tts nahi hai (voice-over ke liye: pip install edge-tts)")
+
+if __name__ == "__main__":
+    if "--check" in sys.argv:
+        check()
+    else:
+        main()

@@ -1,0 +1,6 @@
+# Basic agent bina kisi library ke chalta hai.
+# Ye optional hain, feature ke hisaab se install karo:
+playwright          # browser chalane ke liye (phir: playwright install chromium)
+pyttsx3             # voice bolne ke liye (Windows par bina iske bhi chalta hai)
+SpeechRecognition   # voice sunne ke liye
+pyaudio             # microphone ke liye

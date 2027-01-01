@@ -1,0 +1,100 @@
+# Personal AI Agent — Tumhare Laptop Ke Liye
+
+Muse jaisa personal AI agent, tumhare apne laptop par. Bilkul free (Ollama local model se).
+
+## Kya kar sakta hai
+- Roman Hindi mein chat, dost ki tarah
+- Tumhari baatein yaad rakhta hai (`memory.json`)
+- File padhna / likhna, folder dekhna
+- Shell command chalana — lekin sirf tumhari permission (y) ke baad
+- Naam, model, bhasha `config.json` se badal sakte ho
+
+## Setup (Windows laptop)
+1. **Python install karo** — python.org se (install ke time "Add to PATH" tick karna)
+2. **Ollama install karo** — ollama.com se (free, local AI brain)
+3. Command Prompt mein model download karo:
+   ```
+   ollama pull llama3.1
+   ```
+   (Lagbhag 5GB hai. Laptop kamzor hai to chhota model: `ollama pull llama3.2:3b` aur config.json mein model badal do.)
+4. Is folder mein `start.bat` double-click karo, ya:
+   ```
+   python agent.py
+   ```
+
+## Doosra brain use karna hai?
+`config.json` mein `api_base`, `api_key`, `model` badal do — koi bhi
+OpenAI-compatible API chalegi (jaise OpenRouter, Groq, OpenAI).
+API key kabhi kisi ke saath share mat karna.
+
+## Dhyaan do
+- Ye pehla version hai — chat + memory + basic tools.
+- Browser chalana, email/calendar, voice — ye sab aage jod sakte hain.
+- Agent ko command chalane ki permission soch kar do.
+
+## Features (v2 — saare jod diye)
+- **Web search** — internet par khoj sakta hai (free, bina key)
+- **Web page padhna** — kisi bhi link ka text la sakta hai
+- **Browser** — `open_browser` se site kholta hai; Playwright install karne par
+  khud page khol kar padh sakta hai:
+  ```
+  pip install playwright
+  playwright install chromium
+  ```
+- **Reminder/Schedule** — "kal subah 6 baje yaad dilana" jaisi baat schedule
+  kar sakta hai (agent chalu rehne par reminder aayega)
+- **Voice** — bol sakta hai (Windows par seedha), `voice` type karke bol kar
+  baat kar sakte ho (pip install SpeechRecognition pyaudio)
+- **Email** — config.json mein ye jodo (Gmail App Password use karo):
+  ```json
+  "email": {"smtp_host": "smtp.gmail.com", "smtp_port": 587,
+            "username": "tumhara@gmail.com", "password": "app-password"}
+  ```
+  Email bhejne se pehle agent tumse permission maangega.
+- **Calendar** — event jodna aur dekhna
+
+## Ab bhi nahi hai (imaandaari se)
+- YouTube/Facebook account khud chalana (login/security ki wajah se —
+  browser khul sakta hai, login tumhe khud karna hoga)
+- Video/photo generation (uske liye alag model/platform lagega)
+- Laptop band ho to kaam karna (ye tumhare laptop par hi chalta hai)
+
+## Video features (v3 — tumhare kaam ke)
+Pehle ye free tools install karo:
+1. **Blender** (3D ke liye) — blender.org
+2. **FFmpeg** (editing ke liye) — ffmpeg.org
+3. **Voice-over** ke liye: `pip install edge-tts`
+
+Agent se aise bolo:
+- "Meri kahani ka voice-over banao" → free Hindi awaz (mahila/purush)
+- "10 second ka 3D cinematic scene banao" → Blender se asli 3D render
+- "Is kahani ki 10 minute ki long video banao" → voice + 3D scene + editing, pura pipeline
+- Editing: video kaatna (trim), jodna (merge), voice/music/captions lagana,
+  Reels ke liye vertical karna, thumbnail banana
+- "Video tools check karo" → kya install hai, kya nahi
+
+### Imaandaar baat
+- Blender wala 3D asli 3D hai, lekin Pixar/AI-video jaisi quality nahi —
+  simple 3D cartoon environment + character + cinematic camera.
+- Render time laptop ki taakat par hai; 30 second ka scene bhi kuch minute le sakta hai.
+- Long video mein 3D scene loop hota hai; har scene alag chahiye to alag-alag
+  scene bana kar merge karo (agent ko bolo, woh karega).
+
+## Auto-update (v3.1)
+Agent har baar chalne par khud check karega ki naya version aaya hai ya nahi,
+aur aaya ho to khud download karke update ho jayega (purani files ka backup
+banega, tumhari config/memory nahi badlegi).
+
+Ek baar ye setup karna hoga:
+1. GitHub par ek repository banao, jaise `personal-ai-agent`
+2. Is folder ki files wahan upload karo, aur zip bhi (Releases mein ya repo mein)
+3. Repo ke `version.json` mein naya version number aur zip ka link rakho:
+   ```json
+   {"version": "3.2", "zip_url": "https://github.com/USERNAME/personal-ai-agent/releases/download/v3.2/personal-ai-agent.zip"}
+   ```
+4. Laptop ke `config.json` mein ye link dalo:
+   ```
+   "update_url": "https://raw.githubusercontent.com/USERNAME/personal-ai-agent/main/version.json"
+   ```
+Uske baad jab bhi main naya version dunga aur tum GitHub par daloge,
+laptop wala agent khud update ho jayega. Agent se "update check karo" bhi bol sakte ho.
