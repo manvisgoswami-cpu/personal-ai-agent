@@ -98,3 +98,26 @@ Ek baar ye setup karna hoga:
    ```
 Uske baad jab bhi main naya version dunga aur tum GitHub par daloge,
 laptop wala agent khud update ho jayega. Agent se "update check karo" bhi bol sakte ho.
+
+## Trading features (v3.2 — advanced)
+Agent se aise bolo:
+- "RELIANCE ka price batao" / "BTC ka price" / "NIFTY kahan hai"
+- "RELIANCE ka analysis karo" → trend, RSI, MACD, Bollinger, support/resistance,
+  signal aur stop-loss/target ke saath pura analysis
+- "RELIANCE, TCS, INFY scan karo" → ek saath kai stocks ki haalat
+- "NIFTY par backtest karo" → strategy pichhle 2 saal mein kaisi chali
+- "Paper trading mein 10 RELIANCE khareedo" → nakli 1 lakh se practice, asli paisa nahi
+- "Mera portfolio dikhao" → holdings aur profit/loss
+- "Watchlist mein TCS jodo" / "watchlist scan karo"
+- "RELIANCE 1500 par alert" → price target check
+- "Mere paas 50000 hai, 2% risk, entry 1200 SL 1150, kitni quantity lun?" → position size
+
+Symbols: Indian stock seedha naam (RELIANCE, TCS), crypto (BTC, ETH),
+NIFTY, SENSEX, BANKNIFTY, GOLD.
+Data Yahoo Finance se free aata hai (thoda delay ho sakta hai).
+
+### Imaandaar baat
+- Ye analysis hai, financial salah nahi. Signal galat bhi ho sakta hai.
+- Asli order agent nahi lagata — uske liye broker (Zerodha/Upstox) API jodna hoga,
+  aur woh bhi tumhari permission ke bina kabhi nahi chalega.
+- Pehle paper trading mein practice karo, phir asli paisa sochna.

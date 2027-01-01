@@ -67,6 +67,17 @@ TOOL: make_thumbnail | video | bada text
 TOOL: make_long_video | kahani ka pura text | title | minutes
 TOOL: check_update
 TOOL: update_agent
+TOOL: price | RELIANCE ya BTC ya NIFTY
+TOOL: analyze_stock | symbol
+TOOL: scan_stocks | RELIANCE,TCS,INFY
+TOOL: backtest | symbol
+TOOL: paper_buy | symbol | quantity
+TOOL: paper_sell | symbol | quantity
+TOOL: portfolio
+TOOL: watchlist_add | symbol
+TOOL: watchlist_scan
+TOOL: price_alert | symbol | target-price
+TOOL: position_size | capital | risk-percent | entry | stop-loss
 Tool ka result milne ke baad aage jawab do. Bina zaroorat tool mat chalao.
 Shell command owner ki permission ke bina nahi chalegi.
 """
@@ -148,6 +159,18 @@ def run_tool(line):
             import updater; return updater.check_update(config)[1]
         if name == "update_agent":
             import updater; return updater.apply_update(config)
+        import trading
+        if name == "price": return trading.price(args[0])
+        if name == "analyze_stock": return trading.analyze(args[0])
+        if name == "scan_stocks": return trading.scan([x.strip() for x in args[0].split(",")])
+        if name == "backtest": return trading.backtest(args[0])
+        if name == "paper_buy": return trading.paper_trade("buy", args[0], args[1])
+        if name == "paper_sell": return trading.paper_trade("sell", args[0], args[1])
+        if name == "portfolio": return trading.portfolio()
+        if name == "watchlist_add": return trading.watchlist_add(args[0])
+        if name == "watchlist_scan": return trading.watchlist_scan()
+        if name == "price_alert": return trading.price_alert(args[0], args[1])
+        if name == "position_size": return trading.position_size(args[0], args[1], args[2], args[3])
         if name == "make_long_video":
             return vf.make_long_video(args[0], args[1] if len(args) > 1 else "kahani",
                                       float(args[2]) if len(args) > 2 else 10)
