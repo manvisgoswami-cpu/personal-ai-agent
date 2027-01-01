@@ -121,3 +121,15 @@ Data Yahoo Finance se free aata hai (thoda delay ho sakta hai).
 - Asli order agent nahi lagata — uske liye broker (Zerodha/Upstox) API jodna hoga,
   aur woh bhi tumhari permission ke bina kabhi nahi chalega.
 - Pehle paper trading mein practice karo, phir asli paisa sochna.
+
+## Voice mode (v3.3 — awaz sun kar jawab aur kaam)
+Agent ab tumhari awaz sun kar har baat ka jawab bol kar dega aur kaam bhi karega.
+1. Pehle install karo: `pip install SpeechRecognition pyaudio`
+2. Chalao: `python agent.py --voice` — ya chat mein `voice mode` likho
+3. Seedha bolo: "RELIANCE ka price batao", "kal 6 baje reminder lagao",
+   "ek kahani ka voice-over banao" — agent sunega, kaam karega, bol kar jawab dega
+4. Band karne ke liye bolo: "band karo"
+
+Wake word chahiye to config.json mein `"wake_word": "hey agent"` dal do —
+phir agent sirf "hey agent" sunne par jaagega. Khaali rakho to har baat sunega.
+Note: saaf bolo, internet chahiye, shor mein galti ho sakti hai.

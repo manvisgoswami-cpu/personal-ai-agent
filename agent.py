@@ -178,10 +178,34 @@ def run_tool(line):
     except Exception as e:
         return f"Tool error: {e}"
 
+def handle_message(user, messages):
+    """Ek message ka pura jawab (tools ke saath). Voice mode bhi yahi use karta hai."""
+    messages.append({"role": "user", "content": user})
+    for _ in range(6):
+        try:
+            reply = chat(messages)
+        except Exception as e:
+            messages.pop()
+            return f"Brain se connect nahi hua: {e}. Ollama chal raha hai? config.json check karo."
+        tool_lines = [l for l in reply.splitlines() if l.strip().startswith("TOOL:")]
+        if not tool_lines:
+            messages.append({"role": "assistant", "content": reply})
+            memory["history"].append({"user": user, "agent": reply,
+                                       "time": datetime.now().isoformat()})
+            save_json(MEMORY_FILE, memory)
+            return reply
+        messages.append({"role": "assistant", "content": reply})
+        for line in tool_lines:
+            result = run_tool(line.strip())
+            print(f"[Tool] {line.strip()} -> {result[:200]}")
+            messages.append({"role": "user", "content": f"Tool result:\n{result}"})
+        messages[0] = {"role": "system", "content": system_prompt()}
+    return "Kaam bahut lamba ho gaya, dobara bolo."
+
 def main():
     print(f"=== {config['agent_name']} — Personal AI Agent ===")
     print(f"Model: {config['model']} @ {config['api_base']}")
-    print("Band karne ke liye: exit | Voice se bolne ke liye: voice\n")
+    print("Band: exit | Ek baat bolne ke liye: voice | Pura voice mode: voice mode\n")
     if config.get("auto_update"):
         try:
             import updater
@@ -212,28 +236,12 @@ def main():
             print(f"Tum (voice): {user}")
         if user.lower() in ("exit", "quit", "band karo"):
             print("Theek hai, phir milenge!"); break
-        messages.append({"role": "user", "content": user})
-        for _ in range(6):  # tool loop
-            try:
-                reply = chat(messages)
-            except Exception as e:
-                print(f"\n[Error] Brain se connect nahi hua: {e}")
-                print("Ollama chal raha hai? config.json check karo.\n")
-                messages.pop(); break
-            tool_lines = [l for l in reply.splitlines() if l.strip().startswith("TOOL:")]
-            if not tool_lines:
-                print(f"\n{config['agent_name']}: {reply}\n")
-                messages.append({"role": "assistant", "content": reply})
-                memory["history"].append({"user": user, "agent": reply,
-                                           "time": datetime.now().isoformat()})
-                save_json(MEMORY_FILE, memory)
-                break
-            messages.append({"role": "assistant", "content": reply})
-            for line in tool_lines:
-                result = run_tool(line.strip())
-                print(f"[Tool] {line.strip()} -> {result[:200]}")
-                messages.append({"role": "user", "content": f"Tool result:\n{result}"})
-            messages[0] = {"role": "system", "content": system_prompt()}
+        if user.lower() in ("voice mode", "voice-mode"):
+            import voice_mode
+            voice_mode.run_voice_mode(config, lambda t: handle_message(t, messages))
+            continue
+        reply = handle_message(user, messages)
+        print(f"\n{config['agent_name']}: {reply}\n")
 
 def check():
     """Setup sahi hai ya nahi: python agent.py --check"""
@@ -259,5 +267,9 @@ def check():
 if __name__ == "__main__":
     if "--check" in sys.argv:
         check()
+    elif "--voice" in sys.argv:
+        import voice_mode
+        _msgs = [{"role": "system", "content": system_prompt()}]
+        voice_mode.run_voice_mode(config, lambda t: handle_message(t, _msgs))
     else:
         main()
