@@ -203,3 +203,18 @@ Sab free hai, koi API key nahi chahiye.
 - **Telegram voice note** — phone se voice note bhejo, agent samajh kar kaam karega.
 - **Roz khud video** — "roz video set karo" bolne par subah 5 baje ka kaam set.
 - **Asli trading** — ab bhi jaan-boojh kar band hai, permission ke bina kabhi nahi.
+
+## Security + Antivirus + Auto-repair (v4.1)
+- **Password lock** — agent chalane par password (set karne ke liye agent ko bolo,
+  ya config mein hash dalo). Galat password 3 baar = band.
+- **Khatarnak command band** — format/delete jaisi command agent kabhi nahi chalayega.
+- **File suraksha jaanch** — "integrity check karo" bolne par pata chalega
+  agent ki files kisi ne badli to nahi.
+- **Virus scan** — "virus scan karo" bolne par Downloads ki sandeh wali files
+  aur Windows Defender quick scan chalega.
+- **Laptop auto-repair** — "laptop thik karo" bolne par temp safai, data backup,
+  disk aur system jaanch khud hogi.
+- Interface sirf tumhare laptop par khulta hai (localhost), bahar se koi nahi ghus sakta.
+
+Sach baat: koi system 100% hack-proof nahi hota. Windows Defender on rakho,
+anjaan file/link mat kholo, password kisi ko mat do — tab suraksha sabse mazboot rahegi.

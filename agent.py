@@ -103,6 +103,10 @@ TOOL: ai_video | video ka description
 TOOL: facebook_reel | video-path | caption
 TOOL: understand_screen
 TOOL: daily_auto_video
+TOOL: virus_scan
+TOOL: laptop_health
+TOOL: auto_repair
+TOOL: integrity_check
 Tool ka result milne ke baad aage jawab do. Bina zaroorat tool mat chalao.
 Shell command owner ki permission ke bina nahi chalegi.
 """
@@ -143,6 +147,9 @@ def run_tool(line):
             p = Path(args[0] if args else ".").expanduser()
             return "\n".join(sorted(x.name + ("/" if x.is_dir() else "") for x in p.iterdir()))
         if name == "run_command":
+            import security
+            if security.is_dangerous_command(args[0]):
+                return "Ye command khatarnak hai, suraksha ke liye band hai."
             print(f"\n[Permission] Command chalau? {args[0]}")
             if input("Haan ke liye y dabao: ").strip().lower() != "y":
                 return "Owner ne permission nahi di."
@@ -243,6 +250,11 @@ def run_tool(line):
             return big_features.facebook_reel(config, args[0], args[1])
         if name == "understand_screen": return big_features.understand_screen()
         if name == "daily_auto_video": return big_features.daily_auto_video(config)
+        import security
+        if name == "virus_scan": return security.virus_scan(args[0] if args else None)
+        if name == "laptop_health": return security.laptop_health()
+        if name == "auto_repair": return security.auto_repair()
+        if name == "integrity_check": return security.integrity_check()
         if name == "make_long_video":
             return vf.make_long_video(args[0], args[1] if len(args) > 1 else "kahani",
                                       float(args[2]) if len(args) > 2 else 10)
@@ -274,7 +286,20 @@ def handle_message(user, messages):
         messages[0] = {"role": "system", "content": system_prompt()}
     return "Kaam bahut lamba ho gaya, dobara bolo."
 
+def password_gate():
+    if config.get("password_hash"):
+        import getpass, security
+        for _ in range(3):
+            if security.check_password(config, getpass.getpass("Agent password: ")):
+                return True
+            print("Galat password.")
+        print("3 baar galat. Agent band.")
+        return False
+    return True
+
 def main():
+    if not password_gate():
+        return
     print(f"=== {config['agent_name']} — Personal AI Agent ===")
     print(f"Model: {config['model']} @ {config['api_base']}")
     print("Band: exit | Ek baat bolne ke liye: voice | Pura voice mode: voice mode\n")
