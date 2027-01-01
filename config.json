@@ -7,5 +7,6 @@
   "owner_name": "",
   "auto_update": true,
   "update_url": "https://raw.githubusercontent.com/manvisgoswami-cpu/personal-ai-agent/main/version.json",
-  "wake_word": ""
+  "wake_word": "",
+  "telegram_token": ""
 }

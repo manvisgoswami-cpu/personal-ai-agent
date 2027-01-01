@@ -78,6 +78,13 @@ TOOL: watchlist_add | symbol
 TOOL: watchlist_scan
 TOOL: price_alert | symbol | target-price
 TOOL: position_size | capital | risk-percent | entry | stop-loss
+TOOL: make_image | photo ka description | file-naam.jpg
+TOOL: make_ai_thumbnail | bada title text | scene description
+TOOL: youtube_upload | video-path | title | description | private ya public
+TOOL: screenshot
+TOOL: screen_text
+TOOL: click_at | x | y
+TOOL: type_text | likhne wala text
 Tool ka result milne ke baad aage jawab do. Bina zaroorat tool mat chalao.
 Shell command owner ki permission ke bina nahi chalegi.
 """
@@ -171,6 +178,25 @@ def run_tool(line):
         if name == "watchlist_scan": return trading.watchlist_scan()
         if name == "price_alert": return trading.price_alert(args[0], args[1])
         if name == "position_size": return trading.position_size(args[0], args[1], args[2], args[3])
+        import extras
+        if name == "make_image":
+            return extras.make_image(args[0], args[1] if len(args) > 1 else "image.jpg")
+        if name == "make_ai_thumbnail": return extras.make_ai_thumbnail(args[0], args[1])
+        if name == "youtube_upload":
+            print(f"\n[Permission] YouTube par upload karu? {args[1]}")
+            if input("Haan ke liye y dabao: ").strip().lower() != "y":
+                return "Owner ne permission nahi di."
+            return extras.youtube_upload(args[0], args[1],
+                                         args[2] if len(args) > 2 else "",
+                                         "", args[3] if len(args) > 3 else "private")
+        if name == "screenshot": return extras.screenshot()
+        if name == "screen_text": return extras.screen_text()
+        if name == "click_at":
+            print(f"\n[Permission] Screen par click karu {args[0]},{args[1]} par?")
+            if input("Haan ke liye y dabao: ").strip().lower() != "y":
+                return "Owner ne permission nahi di."
+            return extras.click_at(args[0], args[1])
+        if name == "type_text": return extras.type_text(args[0])
         if name == "make_long_video":
             return vf.make_long_video(args[0], args[1] if len(args) > 1 else "kahani",
                                       float(args[2]) if len(args) > 2 else 10)
@@ -267,6 +293,10 @@ def check():
 if __name__ == "__main__":
     if "--check" in sys.argv:
         check()
+    elif "--telegram" in sys.argv:
+        import extras
+        _msgs = [{"role": "system", "content": system_prompt()}]
+        extras.telegram_bot(config, lambda t: handle_message(t, _msgs))
     elif "--voice" in sys.argv:
         import voice_mode
         _msgs = [{"role": "system", "content": system_prompt()}]

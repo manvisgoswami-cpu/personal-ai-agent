@@ -133,3 +133,22 @@ Agent ab tumhari awaz sun kar har baat ka jawab bol kar dega aur kaam bhi karega
 Wake word chahiye to config.json mein `"wake_word": "hey agent"` dal do —
 phir agent sirf "hey agent" sunne par jaagega. Khaali rakho to har baat sunega.
 Note: saaf bolo, internet chahiye, shor mein galti ho sakti hai.
+
+## Baaki features (v3.4)
+- **AI photo/thumbnail** — "ek cartoon bandar ki photo banao" (free, bina key)
+- **YouTube upload** — "ye video YouTube par dalo" (permission maangega).
+  Ek baar ka setup: console.cloud.google.com par project banao, YouTube Data API v3
+  on karo, OAuth Desktop client bana kar `client_secret.json` is folder mein rakho,
+  phir `pip install google-api-python-client google-auth-oauthlib`.
+  Pehli baar Google login tumhe khud karna hoga.
+- **Telegram** — phone se agent ko bolo: Telegram mein @BotFather se bot banao,
+  token config.json ke `telegram_token` mein dalo, chalao `python agent.py --telegram`
+- **Screen dekhna** — screenshot, screen ka text padhna, click/type (permission se).
+  `pip install pyautogui pillow pytesseract`
+- **Asli trading** — jaan-boojh kar band hai. Broker API jodna ho to pehle
+  achhe se samjho; agent bina tumhari permission ke asli order kabhi nahi lagayega.
+- **Laptop band ho to kaam** — ye ab bhi nahi hoga; agent tumhare laptop par chalta hai.
+  Laptop chalu rakho to reminder/schedule kaam karenge.
+
+Saare features auto-update se aate rahenge — naya version GitHub par aate hi
+agent khud update ho jayega.
