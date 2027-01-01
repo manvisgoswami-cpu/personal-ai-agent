@@ -179,3 +179,14 @@ Kaali screen ki jagah sundar chat wala interface:
 3. Likh kar ya mic button dabakar bol kar baat karo; agent bol kar jawab bhi dega
 4. Upar quick button hain: Market report, NIFTY analysis, Channel report, Photo
 Naam badalna ho to config.json mein agent_name badlo, interface par wahi dikhega.
+
+## Free AI models (v3.7)
+- **8 free local models** (Ollama): llama3.1, llama3.2:3b, mistral, phi3,
+  qwen2.5:7b, gemma2:9b, deepseek-r1:7b, codellama.
+  Bolo "free models batao", badalna ho to "model badlo mistral"
+  (pehle `ollama pull mistral` se download karna hoga).
+- **Free internet AI** (bina key): kahani likhna, video script, sawal-jawab,
+  summary, Hindi-English translation.
+  Bolo: "ek kahani likho barish par", "is video ki script likho",
+  "ye English mein translate karo".
+Sab free hai, koi API key nahi chahiye.

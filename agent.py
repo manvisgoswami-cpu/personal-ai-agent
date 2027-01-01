@@ -90,6 +90,13 @@ TOOL: channel_analytics
 TOOL: market_report
 TOOL: read_document | file-path
 TOOL: read_image_text | photo-path
+TOOL: list_free_models
+TOOL: switch_model | model-naam
+TOOL: free_text_ai | sawal ya kaam
+TOOL: translate | text | kis bhasha mein (en/hi)
+TOOL: summarize | lamba text
+TOOL: write_story | kahani ka vishay
+TOOL: write_script | video ka vishay
 Tool ka result milne ke baad aage jawab do. Bina zaroorat tool mat chalao.
 Shell command owner ki permission ke bina nahi chalegi.
 """
@@ -209,6 +216,16 @@ def run_tool(line):
         if name == "market_report": return pipeline.market_report()
         if name == "read_document": return pipeline.read_document(args[0])
         if name == "read_image_text": return pipeline.read_image_text(args[0])
+        import free_models
+        if name == "list_free_models": return free_models.list_free_models()
+        if name == "switch_model": return free_models.switch_model(config, args[0])
+        if name == "free_text_ai": return free_models.free_text_ai(args[0])
+        if name == "translate":
+            tgt = args[1] if len(args) > 1 else "en"
+            return free_models.translate(args[0], tgt, "hi" if tgt == "en" else "en")
+        if name == "summarize": return free_models.summarize(args[0])
+        if name == "write_story": return free_models.write_story(args[0])
+        if name == "write_script": return free_models.write_script(args[0])
         if name == "make_long_video":
             return vf.make_long_video(args[0], args[1] if len(args) > 1 else "kahani",
                                       float(args[2]) if len(args) > 2 else 10)
