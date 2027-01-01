@@ -190,3 +190,16 @@ Naam badalna ho to config.json mein agent_name badlo, interface par wahi dikhega
   Bolo: "ek kahani likho barish par", "is video ki script likho",
   "ye English mein translate karo".
 Sab free hai, koi API key nahi chahiye.
+
+## Bade feature (v4.0)
+- **Kaam pura = khabar** — bada kaam (video package/upload) hote hi Telegram
+  message + laptop par bol kar khabar. config mein telegram_token aur
+  telegram_chat_id dalo (chat id ke liye bot ko ek message bhejo).
+- **Asli AI video** — bolo "gpu check karo". NVIDIA RTX card (8GB+ VRAM) ho to
+  free LTX AI video model chalega; na ho to Blender 3D hi chalega.
+- **Facebook Reels** — Page ID dala hai, token developers.facebook.com se
+  laakar config mein facebook_page_token dalo. Upload permission se hoga.
+- **Screen samajhna** — "screen par kya hai batao", phir click/type permission se.
+- **Telegram voice note** — phone se voice note bhejo, agent samajh kar kaam karega.
+- **Roz khud video** — "roz video set karo" bolne par subah 5 baje ka kaam set.
+- **Asli trading** — ab bhi jaan-boojh kar band hai, permission ke bina kabhi nahi.

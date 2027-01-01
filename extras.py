@@ -87,6 +87,8 @@ def telegram_bot(config, handle_message):
             offset = update["update_id"] + 1
             msg = update.get("message") or {}
             text = msg.get("text", "")
+            if not text and msg.get("voice"):
+                text = _telegram_voice_text(token, msg["voice"]["file_id"])
             chat_id = (msg.get("chat") or {}).get("id")
             if not text or not chat_id:
                 continue
@@ -149,3 +151,19 @@ def broker_order(config, action, symbol, qty):
                 "tab tak paper trading se practice karo.")
     return ("Broker API mili, lekin asli order ke liye agent pehle tumse chat mein "
             "spasht permission maangega. Ye safety kabhi band nahi hogi.")
+
+
+def _telegram_voice_text(token, file_id):
+    """Telegram voice note ko text banata hai."""
+    try:
+        api = f"https://api.telegram.org/bot{token}"
+        data = json.loads(urllib.request.urlopen(f"{api}/getFile?file_id={file_id}", timeout=30).read())
+        path = data["result"]["file_path"]
+        audio = urllib.request.urlopen(f"https://api.telegram.org/file/bot{token}/{path}", timeout=60).read()
+        f = OUT / "voice-note.ogg"; f.write_bytes(audio)
+        import speech_recognition as sr
+        r = sr.Recognizer()
+        with sr.AudioFile(str(f)) as src:
+            return r.recognize_google(r.record(src), language="hi-IN")
+    except Exception:
+        return "Voice note samajh nahi aaya, likh kar bhejo."

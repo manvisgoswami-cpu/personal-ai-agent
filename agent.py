@@ -97,6 +97,12 @@ TOOL: translate | text | kis bhasha mein (en/hi)
 TOOL: summarize | lamba text
 TOOL: write_story | kahani ka vishay
 TOOL: write_script | video ka vishay
+TOOL: notify_done | kaam ki khabar
+TOOL: gpu_check
+TOOL: ai_video | video ka description
+TOOL: facebook_reel | video-path | caption
+TOOL: understand_screen
+TOOL: daily_auto_video
 Tool ka result milne ke baad aage jawab do. Bina zaroorat tool mat chalao.
 Shell command owner ki permission ke bina nahi chalegi.
 """
@@ -226,6 +232,17 @@ def run_tool(line):
         if name == "summarize": return free_models.summarize(args[0])
         if name == "write_story": return free_models.write_story(args[0])
         if name == "write_script": return free_models.write_script(args[0])
+        import big_features
+        if name == "notify_done": return big_features.notify_done(config, args[0])
+        if name == "gpu_check": return big_features.gpu_check()
+        if name == "ai_video": return big_features.ai_video(args[0])
+        if name == "facebook_reel":
+            print(f"\n[Permission] Facebook Page par Reel dalu? {args[1]}")
+            if input("Haan ke liye y dabao: ").strip().lower() != "y":
+                return "Owner ne permission nahi di."
+            return big_features.facebook_reel(config, args[0], args[1])
+        if name == "understand_screen": return big_features.understand_screen()
+        if name == "daily_auto_video": return big_features.daily_auto_video(config)
         if name == "make_long_video":
             return vf.make_long_video(args[0], args[1] if len(args) > 1 else "kahani",
                                       float(args[2]) if len(args) > 2 else 10)

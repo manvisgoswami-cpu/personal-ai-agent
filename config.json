@@ -16,5 +16,8 @@
       "time": "08:00",
       "task": "market_report"
     }
-  ]
+  ],
+  "telegram_chat_id": "",
+  "facebook_page_id": "1507531339118033",
+  "facebook_page_token": ""
 }
