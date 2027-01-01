@@ -311,6 +311,10 @@ def check():
 if __name__ == "__main__":
     if "--check" in sys.argv:
         check()
+    elif "--web" in sys.argv:
+        import web_ui
+        _msgs = [{"role": "system", "content": system_prompt()}]
+        web_ui.run_web(config, lambda t: handle_message(t, _msgs))
     elif "--telegram" in sys.argv:
         import extras
         _msgs = [{"role": "system", "content": system_prompt()}]

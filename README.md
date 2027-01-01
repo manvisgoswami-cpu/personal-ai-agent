@@ -171,3 +171,11 @@ agent khud update ho jayega.
   Windows voice par hai, Settings > Speech mein Hindi voice jod sakte ho.
 
 Saare feature auto-update se aate rahenge.
+
+## Digital interface (v3.6)
+Kaali screen ki jagah sundar chat wala interface:
+1. Chalao: `python agent.py --web`
+2. Browser khud khul jayega: http://localhost:8765
+3. Likh kar ya mic button dabakar bol kar baat karo; agent bol kar jawab bhi dega
+4. Upar quick button hain: Market report, NIFTY analysis, Channel report, Photo
+Naam badalna ho to config.json mein agent_name badlo, interface par wahi dikhega.
