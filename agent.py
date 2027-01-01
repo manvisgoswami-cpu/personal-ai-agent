@@ -85,6 +85,11 @@ TOOL: screenshot
 TOOL: screen_text
 TOOL: click_at | x | y
 TOOL: type_text | likhne wala text
+TOOL: make_video_package | kahani ka pura text | Hindi title | Roman title
+TOOL: channel_analytics
+TOOL: market_report
+TOOL: read_document | file-path
+TOOL: read_image_text | photo-path
 Tool ka result milne ke baad aage jawab do. Bina zaroorat tool mat chalao.
 Shell command owner ki permission ke bina nahi chalegi.
 """
@@ -197,6 +202,13 @@ def run_tool(line):
                 return "Owner ne permission nahi di."
             return extras.click_at(args[0], args[1])
         if name == "type_text": return extras.type_text(args[0])
+        import pipeline
+        if name == "make_video_package":
+            return pipeline.make_video_package(args[0], args[1], args[2])
+        if name == "channel_analytics": return pipeline.channel_analytics(config)
+        if name == "market_report": return pipeline.market_report()
+        if name == "read_document": return pipeline.read_document(args[0])
+        if name == "read_image_text": return pipeline.read_image_text(args[0])
         if name == "make_long_video":
             return vf.make_long_video(args[0], args[1] if len(args) > 1 else "kahani",
                                       float(args[2]) if len(args) > 2 else 10)
@@ -243,7 +255,13 @@ def main():
             pass
     try:
         import features
-        features.start_scheduler(lambda what: print(f"\n[Reminder] {what}\nTum: ", end="", flush=True))
+        def _notify(what):
+            print(f"\n[Reminder] {what}\nTum: ", end="", flush=True)
+            try: features.speak(f"Reminder: {what}")
+            except Exception: pass
+        features.start_scheduler(_notify)
+        for job in config.get("daily_jobs", []):
+            features.schedule_task(job["time"], f"Roz ka kaam: {job['task']} (agent se bolo: {job['task'].replace('_',' ')})")
     except Exception:
         pass
     messages = [{"role": "system", "content": system_prompt()}]

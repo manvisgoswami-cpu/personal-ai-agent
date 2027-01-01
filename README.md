@@ -152,3 +152,22 @@ Note: saaf bolo, internet chahiye, shor mein galti ho sakti hai.
 
 Saare features auto-update se aate rahenge — naya version GitHub par aate hi
 agent khud update ho jayega.
+
+## Channel + roz ke feature (v3.5)
+- **Pura video package ek command mein** — kahani do, agent voice-over + 3D scene +
+  long video + AI thumbnail + title/description/tags (SEO) taiyaar kar dega.
+  Bolo: "is kahani ka video package banao"
+- **Channel analytics** — subscribers/views aur monetisation tak kitna bacha.
+  Setup: console.cloud.google.com se API key bana kar config.json ke
+  `youtube_api_key` mein dalo (channel ID pehle se dala hai).
+- **Roz subah market report** — NIFTY/SENSEX/BANKNIFTY/GOLD/BTC + watchlist.
+  Bolo "market report do", ya config ke daily_jobs mein time set hai (subah 8 baje reminder).
+- **Price alert Telegram par** — Telegram bot chalu rakho, alert wahi aayega.
+- **Document/photo padhna** — PDF ke liye `pip install pypdf`, photo ke text ke liye
+  `pip install pytesseract pillow`.
+- **WhatsApp** — WhatsApp ka official bot free mein nahi milta (Meta Business API
+  lagega, paisa lag sakta hai), isliye Telegram hi rakha hai — woh free hai.
+- **Hindi awaz** — voice-over Hindi awaz mein hai; agent ke bolne ki awaz laptop ki
+  Windows voice par hai, Settings > Speech mein Hindi voice jod sakte ho.
+
+Saare feature auto-update se aate rahenge.

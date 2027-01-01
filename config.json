@@ -8,5 +8,13 @@
   "auto_update": true,
   "update_url": "https://raw.githubusercontent.com/manvisgoswami-cpu/personal-ai-agent/main/version.json",
   "wake_word": "",
-  "telegram_token": ""
+  "telegram_token": "",
+  "youtube_api_key": "",
+  "youtube_channel_id": "UCV85BVUPjwydAuXJviNfL6w",
+  "daily_jobs": [
+    {
+      "time": "08:00",
+      "task": "market_report"
+    }
+  ]
 }
